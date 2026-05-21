@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { GuessRow, KeyState, GameStatus, GameStats, Tab } from '@/types';
+import type { GuessRow, KeyState, GameStatus, GameStats, Tab, TileData, LetterState } from '@/types';
 import { getTodaysWord, getDayNumber, isValidWord } from '@/lib/words';
 
 const WORD_LENGTH = 5;
@@ -12,18 +12,19 @@ function buildKeyState(rows: GuessRow[]): KeyState {
     if (!row.submitted) continue;
     for (const tile of row.tiles) {
       const prev = state[tile.letter];
-      if (tile.state === 'correct') { state[tile.letter] = 'correct'; continue; }
-      if (tile.state === 'present' && prev !== 'correct') { state[tile.letter] = 'present'; continue; }
-      if (tile.state === 'absent' && !prev) state[tile.letter] = 'absent';
+      const s = tile.state;
+      if (s === 'correct') { state[tile.letter] = 'correct'; continue; }
+      if (s === 'present' && prev !== 'correct') { state[tile.letter] = 'present'; continue; }
+      if (s === 'absent' && !prev) state[tile.letter] = 'absent';
     }
   }
   return state;
 }
 
 function evaluateGuess(guess: string, answer: string): GuessRow {
-  const tiles = Array.from({ length: WORD_LENGTH }, (_, i) => ({
+  const tiles: TileData[] = Array.from({ length: WORD_LENGTH }, (_, i) => ({
     letter: guess[i],
-    state: 'absent' as const,
+    state: 'absent' as LetterState,
   }));
   const used = Array(WORD_LENGTH).fill(false);
 

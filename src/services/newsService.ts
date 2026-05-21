@@ -35,7 +35,7 @@ export async function fetchNews(): Promise<NewsItem[]> {
         category: feed.category,
         url: String(item.link ?? '#'),
         publishedAt: parseDate(String(item.pubDate ?? '')),
-        imageUrl: String(item.thumbnail ?? item.enclosure?.url ?? ''),
+        imageUrl: String((item.thumbnail as string | undefined) ?? ((item.enclosure as Record<string,string> | undefined)?.url) ?? ''),
         excerpt: excerpt(String(item.description ?? '')),
       }));
     })
